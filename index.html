@@ -371,6 +371,17 @@ const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbz6OSRQXVlvPqpaXCde3
 
 async function sendToSheets(result) {
   try {
+    const errors = result.details
+      .filter(d => !d.ok)
+      .map(d => {
+        const q = QUESTIONS[d.qi];
+        return {
+          qNum: d.qi + 1,
+          question: q.q,
+          answered: d.sel >= 0 ? q.opts[d.sel] : 'Не ответил',
+          correct: q.opts[q.ans]
+        };
+      });
     await fetch(SHEETS_URL, {
       method: 'POST',
       mode: 'no-cors',
@@ -381,7 +392,8 @@ async function sendToSheets(result) {
         mode: result.mode,
         correct: result.correct,
         total: result.total,
-        pct: result.pct
+        pct: result.pct,
+        errors: errors
       })
     });
   } catch(e) {
@@ -435,8 +447,13 @@ function deleteResult(id) {
 // NAVIGATION
 // ══════════════════════════════════════════
 function showPage(id) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.page').forEach(p => {
+    p.style.display = 'none';
+    p.classList.remove('active');
+  });
+  const target = document.getElementById(id);
+  target.style.display = 'block';
+  target.classList.add('active');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function goHome() { showPage('page-home'); }
@@ -692,15 +709,17 @@ function renderTable(all) {
 }
 
 function openDetail(id) {
-  const r = getResults().find(x => x.id == id);
-  if (!r) return;
+  const all = getResults();
+  const r = all.find(x => String(x.id) === String(id));
+  if (!r) { alert('Данные не найдены'); return; }
+  if (!r.details || r.details.length === 0) { alert('Детальные данные по этому участнику отсутствуют (тест был пройден до обновления)'); return; }
 
   document.getElementById('detailTitle').textContent = `Разбор: ${r.name}`;
   document.getElementById('detailMeta').textContent = `${r.date} · ${r.mode==='pre'?'До тренинга':'После тренинга'} · ${r.correct} из ${r.total} правильных (${r.pct}%)`;
 
-  // Mini stats
   const wrong = r.details.filter(d => !d.ok);
   const right = r.details.filter(d => d.ok);
+
   document.getElementById('detailStats').innerHTML = `
     <div class="stat-box g"><div class="num">${right.length}</div><div class="lbl">Правильных</div></div>
     <div class="stat-box r"><div class="num">${wrong.length}</div><div class="lbl">Ошибок</div></div>
@@ -709,16 +728,15 @@ function openDetail(id) {
   const cards = document.getElementById('detailCards');
   cards.innerHTML = '';
 
-  // Header: wrong questions first, then correct
   if (wrong.length > 0) {
     const hdr = document.createElement('div');
     hdr.innerHTML = `<div style="font-family:'Unbounded',sans-serif;font-size:11px;color:var(--red);letter-spacing:.08em;margin-bottom:12px;margin-top:4px">❌ ВОПРОСЫ С ОШИБКАМИ (${wrong.length})</div>`;
     cards.appendChild(hdr);
   }
 
-  // Wrong questions
   r.details.filter(d => !d.ok).forEach(d => {
     const q = QUESTIONS[d.qi];
+    if (!q) return;
     const div = document.createElement('div');
     div.style.cssText = 'background:var(--navy-mid);border:1.5px solid rgba(239,68,68,.35);border-radius:10px;padding:18px 20px;margin-bottom:12px;';
     const selectedTxt = d.sel >= 0 ? q.opts[d.sel] : 'Не ответил';
@@ -749,14 +767,13 @@ function openDetail(id) {
     cards.appendChild(div);
   });
 
-  // Correct questions (collapsed)
   if (right.length > 0) {
     const hdr = document.createElement('div');
     hdr.innerHTML = `<div style="font-family:'Unbounded',sans-serif;font-size:11px;color:var(--green);letter-spacing:.08em;margin-bottom:12px;margin-top:20px">✅ ПРАВИЛЬНЫЕ ОТВЕТЫ (${right.length})</div>`;
     cards.appendChild(hdr);
-
     r.details.filter(d => d.ok).forEach(d => {
       const q = QUESTIONS[d.qi];
+      if (!q) return;
       const div = document.createElement('div');
       div.style.cssText = 'background:var(--navy-mid);border:1px solid rgba(16,185,129,.2);border-radius:8px;padding:12px 16px;margin-bottom:8px;display:flex;align-items:center;gap:12px;';
       div.innerHTML = `
@@ -769,7 +786,15 @@ function openDetail(id) {
     });
   }
 
-  showPage('page-detail');
+  // Force show detail page
+  document.querySelectorAll('.page').forEach(p => {
+    p.style.display = 'none';
+    p.classList.remove('active');
+  });
+  const detailPage = document.getElementById('page-detail');
+  detailPage.style.display = 'block';
+  detailPage.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function delResult(id) {
