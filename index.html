@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Excel для СВ — Тест знаний</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Golos+Text:wght@400;500;600&display=swap');
+
+  :root {
+    --navy: #0D1B2A;
+    --navy-mid: #1A2F45;
+    --teal: #0891B2;
+    --teal-lt: #22D3EE;
+    --accent: #F59E0B;
+    --green: #10B981;
+    --red: #EF4444;
+    --gray: #94A3B8;
+    --gray-lt: #E2E8F0;
+    --white: #FFFFFF;
+    --off: #F0F9FF;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Golos Text', sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(8,145,178,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(8,145,178,.05) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none; z-index: 0;
+  }
+
+  .page { position: relative; z-index: 1; display: none; }
+  .page.active { display: block; }
+
+  .wrap { max-width: 840px; margin: 0 auto; padding: 24px 20px 60px; }
+
+  /* ── HOME ── */
+  .home-hero { text-align: center; padding: 60px 0 40px; }
+  .home-hero .badge {
+    display: inline-block; background: var(--teal);
+    color: var(--white); font-family: 'Unbounded', sans-serif;
+    font-size: 10px; font-weight: 700; letter-spacing: .12em;
+    padding: 6px 16px; border-radius: 2px; margin-bottom: 20px;
+  }
+  .home-hero h1 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(26px, 5vw, 42px); font-weight: 900; line-height: 1.1; margin-bottom: 12px;
+  }
+  .home-hero h1 span { color: var(--teal-lt); }
+  .home-hero p { color: var(--gray); font-size: 14px; margin-bottom: 40px; }
+
+  .home-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 32px; }
+  .home-card {
+    background: var(--navy-mid); border-radius: 12px; padding: 32px 24px;
+    cursor: pointer; transition: all .2s; border: 2px solid transparent;
+    text-align: center;
+  }
+  .home-card:hover { transform: translateY(-3px); }
+  .home-card.participant { border-color: rgba(8,145,178,.3); }
+  .home-card.participant:hover { border-color: var(--teal); box-shadow: 0 8px 32px rgba(8,145,178,.2); }
+  .home-card.trainer { border-color: rgba(245,158,11,.3); }
+  .home-card.trainer:hover { border-color: var(--accent); box-shadow: 0 8px 32px rgba(245,158,11,.15); }
+  .home-card .icon { font-size: 40px; margin-bottom: 14px; }
+  .home-card h3 { font-family: 'Unbounded', sans-serif; font-size: 14px; margin-bottom: 8px; }
+  .home-card p { color: var(--gray); font-size: 12px; line-height: 1.5; }
+  .home-card .arrow { font-size: 20px; margin-top: 16px; }
+
+  /* ── TEST PAGE ── */
+  .test-header { text-align: center; padding: 40px 0 28px; }
+  .test-header h2 { font-family: 'Unbounded', sans-serif; font-size: 22px; margin-bottom: 6px; }
+  .test-header p { color: var(--gray); font-size: 13px; }
+
+  .mode-bar { display: flex; gap: 12px; justify-content: center; margin-bottom: 24px; }
+  .mode-btn {
+    flex: 1; max-width: 220px; padding: 12px 16px;
+    border: 2px solid transparent; border-radius: 6px; cursor: pointer;
+    font-family: 'Unbounded', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: .06em;
+    text-align: center; transition: all .2s; background: var(--navy-mid); color: var(--gray);
+  }
+  .mode-btn.pre { border-color: rgba(8,145,178,.3); }
+  .mode-btn.post { border-color: rgba(245,158,11,.3); }
+  .mode-btn.pre.active { background: var(--teal); color: var(--white); border-color: var(--teal); }
+  .mode-btn.post.active { background: var(--accent); color: var(--navy); border-color: var(--accent); }
+
+  .meta-bar { display: flex; gap: 10px; margin-bottom: 20px; }
+  .meta-bar input {
+    flex: 1; background: var(--navy-mid); border: 1.5px solid rgba(148,163,184,.2);
+    border-radius: 6px; padding: 10px 14px; color: var(--white);
+    font-family: 'Golos Text', sans-serif; font-size: 14px; outline: none; transition: border-color .2s;
+  }
+  .meta-bar input:focus { border-color: var(--teal); }
+  .meta-bar input::placeholder { color: var(--gray); }
+
+  .progress-row { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+  .progress-track { flex: 1; height: 4px; background: rgba(148,163,184,.15); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--teal), var(--teal-lt)); border-radius: 2px; transition: width .4s; }
+  .progress-label { font-family: 'Unbounded', sans-serif; font-size: 10px; color: var(--gray); white-space: nowrap; }
+
+  .q-card {
+    background: var(--navy-mid); border: 1px solid rgba(148,163,184,.1); border-radius: 10px;
+    padding: 24px 24px 20px; margin-bottom: 14px; position: relative; overflow: hidden;
+  }
+  .q-card::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+    background: var(--teal); opacity: 0; transition: opacity .2s;
+  }
+  .q-card.answered::before { opacity: 1; }
+  .q-card.answered { border-color: rgba(8,145,178,.25); }
+
+  .q-num { font-family: 'Unbounded', sans-serif; font-size: 9px; font-weight: 700; letter-spacing: .1em; color: var(--teal); margin-bottom: 8px; }
+  .q-text { font-size: 14px; font-weight: 600; line-height: 1.5; margin-bottom: 16px; }
+  .q-text code { background: rgba(8,145,178,.15); border: 1px solid rgba(8,145,178,.3); border-radius: 4px; padding: 1px 6px; font-size: 12px; font-family: 'Courier New', monospace; color: var(--teal-lt); }
+
+  .options { display: flex; flex-direction: column; gap: 7px; }
+  .opt {
+    display: flex; align-items: center; gap: 11px; padding: 10px 13px;
+    border: 1.5px solid rgba(148,163,184,.12); border-radius: 6px; cursor: pointer;
+    transition: all .15s; background: transparent; width: 100%; text-align: left;
+    color: var(--gray-lt); font-family: 'Golos Text', sans-serif; font-size: 13px;
+  }
+  .opt:hover { border-color: var(--teal); color: var(--white); }
+  .opt .dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(148,163,184,.4); flex-shrink: 0; transition: all .15s; display: flex; align-items: center; justify-content: center; }
+  .opt.selected { border-color: var(--teal); color: var(--white); background: rgba(8,145,178,.08); }
+  .opt.selected .dot { background: var(--teal); border-color: var(--teal); }
+  .opt.selected .dot::after { content: ''; width: 5px; height: 5px; background: white; border-radius: 50%; }
+  .opt.correct { border-color: var(--green) !important; background: rgba(16,185,129,.1) !important; color: var(--white) !important; }
+  .opt.correct .dot { background: var(--green); border-color: var(--green); }
+  .opt.wrong { border-color: var(--red) !important; background: rgba(239,68,68,.08) !important; }
+  .opt.wrong .dot { background: var(--red); border-color: var(--red); }
+  .opt.show-correct { border-color: var(--green) !important; }
+
+  .hint { margin-top: 10px; padding: 9px 13px; background: rgba(8,145,178,.1); border-left: 3px solid var(--teal); border-radius: 4px; font-size: 12px; color: var(--teal-lt); display: none; }
+  .hint.show { display: block; }
+
+  .submit-row { text-align: center; margin: 28px 0; }
+  .btn-main {
+    font-family: 'Unbounded', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .08em;
+    padding: 14px 36px; border: none; border-radius: 6px; cursor: pointer;
+    background: var(--teal); color: var(--white); transition: all .2s;
+  }
+  .btn-main:hover { background: #0e7490; transform: translateY(-1px); }
+  .btn-outline {
+    font-family: 'Unbounded', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .08em;
+    padding: 12px 28px; border: 2px solid var(--teal); border-radius: 6px; cursor: pointer;
+    background: transparent; color: var(--teal); transition: all .2s; margin: 6px;
+  }
+  .btn-outline:hover { background: var(--teal); color: var(--white); }
+  .btn-outline.accent { border-color: var(--accent); color: var(--accent); }
+  .btn-outline.accent:hover { background: var(--accent); color: var(--navy); }
+
+  /* Result */
+  .result-hero { text-align: center; padding: 36px 20px; background: var(--navy-mid); border-radius: 12px; border: 1px solid rgba(148,163,184,.1); margin-bottom: 20px; }
+  .score-ring { width: 110px; height: 110px; margin: 0 auto 18px; position: relative; }
+  .score-ring svg { transform: rotate(-90deg); }
+  .score-ring .pct { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Unbounded', sans-serif; font-size: 24px; font-weight: 900; }
+  .result-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 24px; }
+  .stat-box { background: var(--navy-mid); border: 1px solid rgba(148,163,184,.1); border-radius: 8px; padding: 16px; text-align: center; }
+  .stat-box .num { font-family: 'Unbounded', sans-serif; font-size: 26px; font-weight: 900; }
+  .stat-box .lbl { color: var(--gray); font-size: 11px; margin-top: 3px; }
+  .stat-box.g .num { color: var(--green); }
+  .stat-box.r .num { color: var(--red); }
+  .stat-box.y .num { color: var(--accent); }
+  .level-badge { display: inline-block; font-family: 'Unbounded', sans-serif; font-size: 10px; font-weight: 700; padding: 7px 18px; border-radius: 4px; margin: 8px 0; letter-spacing: .06em; }
+  .review-title { font-family: 'Unbounded', sans-serif; font-size: 12px; color: var(--teal); margin-bottom: 14px; letter-spacing: .06em; }
+
+  /* ── TRAINER DASHBOARD ── */
+  .trainer-header { padding: 36px 0 24px; }
+  .trainer-header h2 { font-family: 'Unbounded', sans-serif; font-size: 22px; margin-bottom: 6px; }
+  .trainer-header p { color: var(--gray); font-size: 13px; }
+
+  .dash-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 24px; }
+  .dash-stat { background: var(--navy-mid); border-radius: 8px; padding: 18px; text-align: center; border: 1px solid rgba(148,163,184,.1); }
+  .dash-stat .num { font-family: 'Unbounded', sans-serif; font-size: 28px; font-weight: 900; }
+  .dash-stat .lbl { color: var(--gray); font-size: 11px; margin-top: 4px; }
+
+  .filter-bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .filter-btn { padding: 7px 16px; border-radius: 20px; border: 1.5px solid rgba(148,163,184,.2); background: transparent; color: var(--gray); font-family: 'Golos Text', sans-serif; font-size: 12px; cursor: pointer; transition: all .2s; }
+  .filter-btn.active { border-color: var(--teal); color: var(--teal); background: rgba(8,145,178,.1); }
+  .filter-btn:hover { border-color: var(--gray); color: var(--white); }
+
+  .results-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+  .results-table th { font-family: 'Unbounded', sans-serif; font-size: 9px; letter-spacing: .08em; color: var(--gray); padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(148,163,184,.15); white-space: nowrap; }
+  .results-table td { padding: 12px 12px; border-bottom: 1px solid rgba(148,163,184,.07); font-size: 13px; vertical-align: middle; }
+  .results-table tr:hover td { background: rgba(255,255,255,.02); }
+
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .pill.pre  { background: rgba(8,145,178,.15); color: var(--teal-lt); }
+  .pill.post { background: rgba(245,158,11,.15); color: var(--accent); }
+  .pill.g { background: rgba(16,185,129,.15); color: var(--green); }
+  .pill.y { background: rgba(245,158,11,.15); color: var(--accent); }
+  .pill.r { background: rgba(239,68,68,.15); color: var(--red); }
+
+  .delta-badge { font-family: 'Unbounded', sans-serif; font-size: 12px; font-weight: 700; }
+  .delta-pos { color: var(--green); }
+  .delta-neg { color: var(--red); }
+
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--gray); }
+  .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+
+  .del-btn { background: none; border: none; cursor: pointer; color: rgba(239,68,68,.5); font-size: 16px; padding: 4px 8px; border-radius: 4px; transition: color .2s; }
+  .del-btn:hover { color: var(--red); }
+
+  .detail-btn {
+    background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.3);
+    border-radius: 5px; cursor: pointer; color: var(--red);
+    font-family: 'Golos Text', sans-serif; font-size: 11px; font-weight: 600;
+    padding: 4px 10px; transition: all .2s; white-space: nowrap;
+  }
+  .detail-btn:hover { background: rgba(239,68,68,.2); border-color: var(--red); }
+
+  @media(max-width:580px) {
+    .home-cards { grid-template-columns: 1fr; }
+    .result-grid, .dash-stats { grid-template-columns: repeat(2,1fr); }
+    .mode-bar { flex-direction: column; }
+    .mode-btn { max-width: none; }
+    .results-table { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════ HOME ══════════════════════ -->
+<div class="page active" id="page-home">
+  <div class="wrap">
+    <div class="home-hero">
+      <div class="badge">AKADEMIYA · ПРОГРАММА ТП → СВ</div>
+      <h1>Excel для <span>Супервайзеров</span></h1>
+      <p>Тест знаний · 15 вопросов · ~10 минут</p>
+    </div>
+    <div class="home-cards">
+      <div class="home-card participant" onclick="goTest()">
+        <div class="icon">📝</div>
+        <h3>Я УЧАСТНИК</h3>
+        <p>Пройти тест до или после тренинга</p>
+        <div class="arrow">→</div>
+      </div>
+      <div class="home-card trainer" onclick="goTrainer()">
+        <div class="icon">📊</div>
+        <h3>Я ТРЕНЕР</h3>
+        <p>Посмотреть результаты всех участников</p>
+        <div class="arrow">→</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ TEST ══════════════════════ -->
+<div class="page" id="page-test">
+  <div class="wrap">
+    <div class="test-header">
+      <button class="btn-outline" style="margin-bottom:16px" onclick="goHome()">← Назад</button>
+      <h2>Тест знаний Excel</h2>
+      <p>Ответьте на 15 вопросов</p>
+    </div>
+
+    <div class="mode-bar">
+      <button class="mode-btn pre active" id="modePreBtn" onclick="setMode('pre')">📋 ДО ТРЕНИНГА</button>
+      <button class="mode-btn post" id="modePostBtn" onclick="setMode('post')">🏆 ПОСЛЕ ТРЕНИНГА</button>
+    </div>
+
+    <div class="meta-bar">
+      <input type="text" id="nameInput" placeholder="Имя и фамилия">
+      <input type="text" id="dateInput" placeholder="Дата (напр. 22.04.2026)">
+    </div>
+
+    <div id="testBody">
+      <div class="progress-row">
+        <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+        <div class="progress-label" id="progressLabel">0 / 15</div>
+      </div>
+      <div id="questions"></div>
+      <div class="submit-row">
+        <button class="btn-main" onclick="submitTest()">ПРОВЕРИТЬ РЕЗУЛЬТАТ</button>
+      </div>
+    </div>
+
+    <div id="resultBody" style="display:none">
+      <div class="result-hero">
+        <div class="score-ring">
+          <svg width="110" height="110" viewBox="0 0 110 110">
+            <circle cx="55" cy="55" r="47" fill="none" stroke="rgba(148,163,184,.15)" stroke-width="9"/>
+            <circle cx="55" cy="55" r="47" fill="none" id="scoreArc"
+              stroke-dasharray="295.3" stroke-dashoffset="295.3"
+              stroke-width="9" stroke-linecap="round" stroke="var(--teal)"/>
+          </svg>
+          <div class="pct" id="scorePct">0%</div>
+        </div>
+        <h2 id="resultTitle" style="font-family:'Unbounded',sans-serif;font-size:18px;margin-bottom:6px">—</h2>
+        <div class="level-badge" id="levelBadge">—</div>
+        <p id="resultSub" style="color:var(--gray);font-size:13px;margin-top:8px">—</p>
+        <div id="sheetsNotice" style="display:none;margin-top:14px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3);border-radius:6px;padding:8px 16px;font-size:12px;color:var(--green)"></div>
+      </div>
+      <div class="result-grid">
+        <div class="stat-box g"><div class="num" id="cntRight">0</div><div class="lbl">Правильных</div></div>
+        <div class="stat-box r"><div class="num" id="cntWrong">0</div><div class="lbl">Ошибок</div></div>
+        <div class="stat-box y"><div class="num" id="cntScore">0</div><div class="lbl">Баллов из 15</div></div>
+      </div>
+      <div class="review-title">РАЗБОР ОТВЕТОВ</div>
+      <div id="reviewCards"></div>
+      <div style="text-align:center;margin-top:24px">
+        <button class="btn-outline" onclick="restartTest()">↩ Пройти снова</button>
+        <button class="btn-outline accent" onclick="goHome()">🏠 На главную</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ DETAIL ══════════════════════ -->
+<div class="page" id="page-detail">
+  <div class="wrap">
+    <div class="trainer-header">
+      <button class="btn-outline" style="margin-bottom:16px" onclick="goTrainer()">← К списку участников</button>
+      <h2 id="detailTitle">Разбор ошибок</h2>
+      <p id="detailMeta" style="color:var(--gray);font-size:13px"></p>
+    </div>
+    <div id="detailStats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px"></div>
+    <div id="detailCards"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════ TRAINER ══════════════════════ -->
+<div class="page" id="page-trainer">
+  <div class="wrap">
+    <div class="trainer-header">
+      <button class="btn-outline" style="margin-bottom:16px" onclick="goHome()">← Назад</button>
+      <h2>📊 Результаты участников</h2>
+      <p>Все результаты сохраняются в браузере на этом устройстве</p>
+    </div>
+
+    <div class="dash-stats">
+      <div class="dash-stat"><div class="num" id="ds-total">0</div><div class="lbl">Попыток</div></div>
+      <div class="dash-stat"><div class="num" id="ds-avg" style="color:var(--teal)">0%</div><div class="lbl">Средний балл</div></div>
+      <div class="dash-stat"><div class="num" id="ds-pre">0</div><div class="lbl">До тренинга</div></div>
+      <div class="dash-stat"><div class="num" id="ds-post">0</div><div class="lbl">После тренинга</div></div>
+    </div>
+
+    <!-- Delta summary (shown if both pre and post exist for any person) -->
+    <div id="deltaSection" style="display:none; margin-bottom:20px"></div>
+
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterResults('all', this)">Все</button>
+      <button class="filter-btn" onclick="filterResults('pre', this)">До тренинга</button>
+      <button class="filter-btn" onclick="filterResults('post', this)">После тренинга</button>
+    </div>
+
+    <div id="trainerTable"></div>
+
+    <div style="text-align:center;margin-top:16px">
+      <button class="btn-outline" onclick="exportCSV()">📥 Скачать CSV</button>
+      <button class="btn-outline accent" onclick="clearAll()">🗑 Очистить всё</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// GOOGLE SHEETS
+// ══════════════════════════════════════════
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbz6OSRQXVlvPqpaXCde3Z84FdyJhOjmRnPZDJbz63SgShzOPFrNzi62hwPyCdxKCPkB-g/exec';
+
+async function sendToSheets(result) {
+  try {
+    await fetch(SHEETS_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: result.name,
+        date: result.date,
+        mode: result.mode,
+        correct: result.correct,
+        total: result.total,
+        pct: result.pct
+      })
+    });
+  } catch(e) {
+    console.warn('Sheets send failed:', e);
+  }
+}
+
+// ══════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════
+const QUESTIONS = [
+  { q: "Какая формула суммирует продажи только одного конкретного торгового представителя из общей таблицы?", opts: ["=СУММ(B2:B100)", "=СУММЕСЛИ(A2:A100; \"Алишер\"; B2:B100)", "=СЧЁТЕСЛИ(A2:A100; \"Алишер\")", "=ЕСЛИ(A2=\"Алишер\"; B2; 0)"], ans: 1, hint: "СУММЕСЛИ суммирует значения по условию: диапазон условия, само условие, диапазон суммирования." },
+  { q: "Супервайзер хочет быстро увидеть в ячейке: выполнил ТП план или нет (✓ или ✗). Какую формулу использовать?", opts: ['=СУММЕСЛИ(C2; B2; "✓")', '=ЕСЛИ(C2>=B2; "✓"; "✗")', '=СЧЁТЕСЛИ(C2; ">=B2")', '=ВПР(C2; B2; 1; 0)'], ans: 1, hint: "ЕСЛИ проверяет логическое условие и возвращает одно из двух значений." },
+  { q: "Формула =C2/B2 показывает 0.91. Как отформатировать ячейку, чтобы отображалось «91%»?", opts: ["Умножить на 100 и добавить знак %", "Формат ячейки → Процентный", "Написать =C2/B2*100 & \"%\"", "Формат ячейки → Текстовый"], ans: 1, hint: "Процентный формат умножает число на 100 и добавляет знак % автоматически." },
+  { q: "Какая комбинация клавиш быстро перемещает курсор в последнюю заполненную ячейку строки/столбца?", opts: ["Ctrl + End", "Ctrl + стрелка (→ или ↓)", "Shift + End", "Alt + стрелка"], ans: 1, hint: "Ctrl + стрелка перепрыгивает к границе блока данных." },
+  { q: "ТП есть в листе «Клиенты», нужно подтянуть его имя в отчёт по ID. Какую формулу применить?", opts: ["=СУММЕСЛИ(...)", "=ЕСЛИ(...)", "=ВПР(A2; Клиенты!A:B; 2; 0)", "=СЧЁТЕСЛИ(...)"], ans: 2, hint: "ВПР ищет значение в первом столбце и возвращает значение из указанного столбца той же строки." },
+  { q: "Сводная таблица (PivotTable) нужна, чтобы...", opts: ["Красиво раскрасить ячейки по условию", "Быстро сгруппировать и просуммировать данные по любому полю без формул", "Защитить ячейки от редактирования", "Сортировать данные по алфавиту"], ans: 1, hint: "Сводная таблица — главный инструмент аналитики: группировка, суммирование, фильтрация без формул." },
+  { q: "Как зафиксировать строку 1 (шапку), чтобы она всегда была видна при прокрутке?", opts: ["Ctrl + F1", "Вид → Закрепить области → Закрепить верхнюю строку", "Формат ячеек → Закрепить", "Вставка → Заголовок"], ans: 1, hint: "Закрепление областей находится во вкладке «Вид»." },
+  { q: "СВ хочет, чтобы ячейка окрашивалась: зелёным ≥100%, жёлтым 85–99%, красным <85%. Какой инструмент?", opts: ["Формат ячеек → Заливка", "Условное форматирование", "Стили ячеек", "Макрос VBA"], ans: 1, hint: "Условное форматирование меняет внешний вид ячеек автоматически по заданным правилам." },
+  { q: "Нужно посчитать, сколько клиентов в базе находятся в районе «Юнусабад». Формула:", opts: ["=СУММЕСЛИ(B2:B100; \"Юнусабад\"; C2:C100)", "=СЧЁТЕСЛИ(B2:B100; \"Юнусабад\")", "=ЕСЛИ(B2=\"Юнусабад\"; 1; 0)", "=ВПР(\"Юнусабад\"; B2:B100; 1; 0)"], ans: 1, hint: "СЧЁТЕСЛИ считает количество ячеек, соответствующих условию." },
+  { q: "Формула =СЕГОДНЯ()-D2 вернула отрицательное число. Что это означает?", opts: ["Ошибка в формуле", "Срок оплаты ещё не наступил (дата в будущем)", "Клиент не существует", "Нужно изменить формат ячейки"], ans: 1, hint: "Если D2 — дата в будущем, СЕГОДНЯ() минус будущая дата = отрицательное число." },
+  { q: "Какой тип диаграммы лучше всего показывает план vs факт по каждому ТП?", opts: ["Круговая (пирог)", "Линейный тренд", "Сгруппированная столбчатая (кластер)", "Точечная (scatter)"], ans: 2, hint: "Сгруппированная столбчатая позволяет сравнить два значения (план/факт) по каждой категории рядом." },
+  { q: "Нужно отфильтровать ТП с выполнением плана ниже 85%. Что нужно сделать?", opts: ["Сортировать по возрастанию", "Применить автофильтр → Числовые фильтры → Меньше → 0.85", "Выделить строки вручную", "Использовать ВПР"], ans: 1, hint: "Числовые фильтры в автофильтре позволяют задавать условия: меньше, больше, между." },
+  { q: "Что такое «Умная таблица» (Ctrl+T) и зачем она нужна СВ?", opts: ["Таблица с макросами", "Диапазон с автоматическим расширением, фильтрами и стилями — формулы подхватывают новые строки", "Защищённая таблица без редактирования", "Таблица из 1С"], ans: 1, hint: "Умная таблица автоматически расширяется, а формулы применяются к новым строкам." },
+  { q: "Горячая клавиша Ctrl+S нужна для...", opts: ["Сортировки данных", "Сохранения файла", "Создания сводной таблицы", "Вставки строки"], ans: 1, hint: "Ctrl+S — сохранение. Нажимать каждые несколько минут при работе с отчётами." },
+  { q: "СВ ежедневно получает файл из 1С. Как дашборд должен обновляться без ручной работы?", opts: ["Каждый раз копировать данные вручную", "Связать сводные/ВПР с листом данных — обновляешь данные, отчёт пересчитывается", "Строить новый дашборд каждый день", "Использовать условное форматирование"], ans: 1, hint: "Архитектура: лист данных + лист отчётов. Обновляешь данные — всё пересчитывается само." }
+];
+
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let mode = 'pre';
+let answered = {};
+let currentResult = null;
+
+function getResults() {
+  try { return JSON.parse(localStorage.getItem('sv_test_results') || '[]'); }
+  catch(e) { return []; }
+}
+function saveResult(r) {
+  const all = getResults();
+  all.push(r);
+  localStorage.setItem('sv_test_results', JSON.stringify(all));
+}
+function deleteResult(id) {
+  const all = getResults().filter(r => r.id !== id);
+  localStorage.setItem('sv_test_results', JSON.stringify(all));
+}
+
+// ══════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function goHome() { showPage('page-home'); }
+function goTest() { showPage('page-test'); buildQuestions(); }
+function goTrainer() { showPage('page-trainer'); buildDashboard(); }
+
+// ══════════════════════════════════════════
+// TEST
+// ══════════════════════════════════════════
+function setMode(m) {
+  mode = m;
+  document.getElementById('modePreBtn').classList.toggle('active', m === 'pre');
+  document.getElementById('modePostBtn').classList.toggle('active', m === 'post');
+}
+
+function buildQuestions() {
+  answered = {};
+  document.getElementById('testBody').style.display = 'block';
+  document.getElementById('resultBody').style.display = 'none';
+  const container = document.getElementById('questions');
+  container.innerHTML = '';
+  updateProgress();
+
+  QUESTIONS.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = 'qcard-' + qi;
+    const opts = q.opts.map((o, oi) => `
+      <button class="opt" onclick="selectOpt(${qi},${oi})" id="opt-${qi}-${oi}">
+        <span class="dot" id="dot-${qi}-${oi}"></span>
+        <span>${o}</span>
+      </button>`).join('');
+    card.innerHTML = `
+      <div class="q-num">ВОПРОС ${qi+1} / ${QUESTIONS.length}</div>
+      <div class="q-text">${q.q.replace(/=\S+/g, m => `<code>${m}</code>`)}</div>
+      <div class="options">${opts}</div>
+      <div class="hint" id="hint-${qi}">💡 ${q.hint}</div>`;
+    container.appendChild(card);
+  });
+}
+
+function selectOpt(qi, oi) {
+  if (document.getElementById('testBody').style.display === 'none') return;
+  answered[qi] = oi;
+  QUESTIONS[qi].opts.forEach((_, i) => document.getElementById('opt-'+qi+'-'+i).classList.remove('selected'));
+  document.getElementById('opt-'+qi+'-'+oi).classList.add('selected');
+  document.getElementById('qcard-'+qi).classList.add('answered');
+  updateProgress();
+}
+
+function updateProgress() {
+  const done = Object.keys(answered).length;
+  document.getElementById('progressFill').style.width = (done/QUESTIONS.length*100) + '%';
+  document.getElementById('progressLabel').textContent = done + ' / ' + QUESTIONS.length;
+}
+
+function submitTest() {
+  const name = document.getElementById('nameInput').value.trim();
+  const date = document.getElementById('dateInput').value.trim() || new Date().toLocaleDateString('ru-RU');
+  if (!name) { alert('Пожалуйста, введите имя участника'); document.getElementById('nameInput').focus(); return; }
+
+  const done = Object.keys(answered).length;
+  if (done < QUESTIONS.length) {
+    if (!confirm(`Отвечено ${done} из ${QUESTIONS.length}. Пропущенные будут считаться неверными. Продолжить?`)) return;
+  }
+
+  let correct = 0;
+  const details = [];
+  QUESTIONS.forEach((q, qi) => {
+    const sel = answered[qi];
+    const ok = sel === q.ans;
+    if (ok) correct++;
+    details.push({ qi, sel: sel !== undefined ? sel : -1, ok });
+    q.opts.forEach((_, oi) => {
+      const btn = document.getElementById('opt-'+qi+'-'+oi);
+      btn.onclick = null;
+      if (oi === q.ans) btn.classList.add('show-correct');
+      if (oi === sel && !ok) btn.classList.add('wrong');
+      if (oi === sel && ok) btn.classList.add('correct');
+    });
+    document.getElementById('hint-'+qi).classList.add('show');
+  });
+
+  const pct = Math.round(correct / QUESTIONS.length * 100);
+  const result = { id: Date.now(), name, date, mode, correct, total: QUESTIONS.length, pct, details, ts: new Date().toISOString() };
+  saveResult(result);
+  currentResult = result;
+  sendToSheets(result);
+  showResultPanel(result);
+}
+
+function showResultPanel(r) {
+  document.getElementById('testBody').style.display = 'none';
+  document.getElementById('resultBody').style.display = 'block';
+
+  document.getElementById('cntRight').textContent = r.correct;
+  document.getElementById('cntWrong').textContent = r.total - r.correct;
+  document.getElementById('cntScore').textContent = r.correct;
+  document.getElementById('scorePct').textContent = r.pct + '%';
+
+  const arc = document.getElementById('scoreArc');
+  const circ = 2 * Math.PI * 47;
+  arc.style.strokeDasharray = circ;
+  arc.style.strokeDashoffset = circ;
+  setTimeout(() => {
+    arc.style.transition = 'stroke-dashoffset 1.2s ease';
+    arc.style.strokeDashoffset = circ * (1 - r.pct/100);
+    arc.style.stroke = r.pct >= 87 ? 'var(--green)' : r.pct >= 67 ? 'var(--accent)' : 'var(--red)';
+  }, 100);
+
+  let title, level, sub, lvlBg, lvlColor;
+  if (r.pct >= 87) { title="Отличный результат!"; level="🏆 ГОТОВ К РОЛИ СВ"; sub="Excel-инструменты освоены достаточно для самостоятельной аналитики"; lvlBg='var(--green)'; lvlColor='var(--white)'; }
+  else if (r.pct >= 67) { title="Хороший уровень"; level="📈 В РАЗВИТИИ"; sub="Базовые инструменты понятны, нужно отработать формулы и сводные"; lvlBg='var(--accent)'; lvlColor='var(--navy)'; }
+  else { title="Есть над чем работать"; level="📚 СТАРТОВЫЙ УРОВЕНЬ"; sub="Тренинг необходим — особенно блоки формул, фильтров и сводных"; lvlBg='var(--red)'; lvlColor='var(--white)'; }
+
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultSub').textContent = sub;
+  const badge = document.getElementById('levelBadge');
+  badge.textContent = level; badge.style.background = lvlBg; badge.style.color = lvlColor;
+
+  // Sheets sync notice
+  const notice = document.getElementById('sheetsNotice');
+  if (notice) {
+    notice.innerHTML = '📤 Результат отправлен в Google Sheets тренера';
+    notice.style.display = 'block';
+  }
+
+  const rc = document.getElementById('reviewCards');
+  rc.innerHTML = '';
+  QUESTIONS.forEach((q, qi) => {
+    const d = r.details[qi];
+    const div = document.createElement('div');
+    div.style.cssText = `background:var(--navy-mid);border:1px solid ${d.ok?'rgba(16,185,129,.25)':'rgba(239,68,68,.25)'};border-radius:8px;padding:14px 16px;margin-bottom:10px;`;
+    div.innerHTML = `<div style="display:flex;gap:10px;align-items:flex-start">
+      <span style="font-size:16px;flex-shrink:0">${d.ok?'✅':'❌'}</span>
+      <div>
+        <div style="font-size:12px;font-weight:600;margin-bottom:4px;color:${d.ok?'var(--green)':'var(--red)'}">${qi+1}. ${q.q}</div>
+        ${!d.ok&&d.sel>=0?`<div style="font-size:11px;color:var(--gray);margin-bottom:3px;">Ваш ответ: «${q.opts[d.sel]}»</div>`:''}
+        ${!d.ok?`<div style="font-size:11px;color:var(--green);">Верно: «${q.opts[q.ans]}»</div>`:''}
+        <div style="font-size:11px;color:var(--teal-lt);margin-top:5px;">💡 ${q.hint}</div>
+      </div></div>`;
+    rc.appendChild(div);
+  });
+
+  document.getElementById('resultBody').scrollIntoView({ behavior: 'smooth' });
+}
+
+function restartTest() {
+  document.getElementById('nameInput').value = '';
+  document.getElementById('dateInput').value = '';
+  buildQuestions();
+  document.getElementById('testBody').style.display = 'block';
+  document.getElementById('resultBody').style.display = 'none';
+}
+
+// ══════════════════════════════════════════
+// TRAINER DASHBOARD
+// ══════════════════════════════════════════
+let filterMode = 'all';
+
+function filterResults(f, btn) {
+  filterMode = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTable(getResults());
+}
+
+function buildDashboard() {
+  const all = getResults();
+  const pre = all.filter(r => r.mode === 'pre');
+  const post = all.filter(r => r.mode === 'post');
+  const avg = all.length ? Math.round(all.reduce((s,r) => s+r.pct, 0)/all.length) : 0;
+
+  document.getElementById('ds-total').textContent = all.length;
+  document.getElementById('ds-avg').textContent = avg + '%';
+  document.getElementById('ds-pre').textContent = pre.length;
+  document.getElementById('ds-post').textContent = post.length;
+
+  // Delta section: participants who have both pre and post
+  buildDeltaSection(pre, post);
+  renderTable(all);
+}
+
+function buildDeltaSection(pre, post) {
+  const sec = document.getElementById('deltaSection');
+  // Find names present in both
+  const preMap = {};
+  pre.forEach(r => {
+    const key = r.name.toLowerCase().trim();
+    if (!preMap[key] || r.pct > preMap[key].pct) preMap[key] = r;
+  });
+  const postMap = {};
+  post.forEach(r => {
+    const key = r.name.toLowerCase().trim();
+    if (!postMap[key] || r.pct > postMap[key].pct) postMap[key] = r;
+  });
+
+  const paired = Object.keys(preMap).filter(k => postMap[k]);
+  if (paired.length === 0) { sec.style.display = 'none'; return; }
+
+  sec.style.display = 'block';
+  const avgPrePaired = Math.round(paired.reduce((s,k) => s+preMap[k].pct, 0)/paired.length);
+  const avgPostPaired = Math.round(paired.reduce((s,k) => s+postMap[k].pct, 0)/paired.length);
+  const delta = avgPostPaired - avgPrePaired;
+
+  sec.innerHTML = `
+    <div style="background:var(--navy-mid);border:1px solid rgba(8,145,178,.3);border-radius:10px;padding:20px 24px">
+      <div style="font-family:'Unbounded',sans-serif;font-size:11px;color:var(--teal);letter-spacing:.08em;margin-bottom:14px">📈 ПРИРОСТ ЗНАНИЙ (${paired.length} уч.)</div>
+      <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">
+        <div style="text-align:center"><div style="font-family:'Unbounded',sans-serif;font-size:22px;font-weight:900;color:var(--gray)">${avgPrePaired}%</div><div style="font-size:11px;color:var(--gray)">До</div></div>
+        <div style="font-size:28px">→</div>
+        <div style="text-align:center"><div style="font-family:'Unbounded',sans-serif;font-size:22px;font-weight:900;color:var(--teal-lt)">${avgPostPaired}%</div><div style="font-size:11px;color:var(--gray)">После</div></div>
+        <div style="text-align:center"><div class="delta-badge ${delta>=0?'delta-pos':'delta-neg'}" style="font-size:28px">${delta>=0?'+':''}${delta}%</div><div style="font-size:11px;color:var(--gray)">Прирост</div></div>
+      </div>
+    </div>`;
+}
+
+function renderTable(all) {
+  const data = filterMode === 'all' ? all : all.filter(r => r.mode === filterMode);
+  const container = document.getElementById('trainerTable');
+
+  if (data.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="icon">📭</div><p>${all.length===0?'Пока никто не прошёл тест':'Нет результатов для выбранного фильтра'}</p></div>`;
+    return;
+  }
+
+  const sorted = [...data].sort((a,b) => b.ts.localeCompare(a.ts));
+
+  const rows = sorted.map(r => {
+    const lvl = r.pct >= 87 ? ['g','Готов'] : r.pct >= 67 ? ['y','В развитии'] : ['r','Стартовый'];
+    const wrongCount = r.details ? r.details.filter(d => !d.ok).length : '?';
+    const hasDetails = r.details && r.details.length > 0;
+    return `<tr>
+      <td><b>${r.name}</b></td>
+      <td>${r.date}</td>
+      <td><span class="pill ${r.mode}">${r.mode==='pre'?'До':'После'}</span></td>
+      <td><b>${r.correct}</b> / ${r.total}</td>
+      <td><b style="color:${r.pct>=87?'var(--green)':r.pct>=67?'var(--accent)':'var(--red)'}">${r.pct}%</b></td>
+      <td><span class="pill ${lvl[0]}">${lvl[1]}</span></td>
+      <td>
+        ${hasDetails ? `<button class="detail-btn" onclick="openDetail('${r.id}')" title="Разбор ошибок">
+          ❌ ${wrongCount} ошиб.
+        </button>` : '<span style="color:var(--gray);font-size:11px">—</span>'}
+      </td>
+      <td><button class="del-btn" onclick="delResult('${r.id}')">✕</button></td>
+    </tr>`;
+  }).join('');
+
+  container.innerHTML = `<table class="results-table">
+    <thead><tr><th>ИМЯ</th><th>ДАТА</th><th>ЭТАП</th><th>РЕЗУЛЬТАТ</th><th>%</th><th>УРОВЕНЬ</th><th>ОШИБКИ</th><th></th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+function openDetail(id) {
+  const r = getResults().find(x => x.id == id);
+  if (!r) return;
+
+  document.getElementById('detailTitle').textContent = `Разбор: ${r.name}`;
+  document.getElementById('detailMeta').textContent = `${r.date} · ${r.mode==='pre'?'До тренинга':'После тренинга'} · ${r.correct} из ${r.total} правильных (${r.pct}%)`;
+
+  // Mini stats
+  const wrong = r.details.filter(d => !d.ok);
+  const right = r.details.filter(d => d.ok);
+  document.getElementById('detailStats').innerHTML = `
+    <div class="stat-box g"><div class="num">${right.length}</div><div class="lbl">Правильных</div></div>
+    <div class="stat-box r"><div class="num">${wrong.length}</div><div class="lbl">Ошибок</div></div>
+    <div class="stat-box y"><div class="num">${r.pct}%</div><div class="lbl">Результат</div></div>`;
+
+  const cards = document.getElementById('detailCards');
+  cards.innerHTML = '';
+
+  // Header: wrong questions first, then correct
+  if (wrong.length > 0) {
+    const hdr = document.createElement('div');
+    hdr.innerHTML = `<div style="font-family:'Unbounded',sans-serif;font-size:11px;color:var(--red);letter-spacing:.08em;margin-bottom:12px;margin-top:4px">❌ ВОПРОСЫ С ОШИБКАМИ (${wrong.length})</div>`;
+    cards.appendChild(hdr);
+  }
+
+  // Wrong questions
+  r.details.filter(d => !d.ok).forEach(d => {
+    const q = QUESTIONS[d.qi];
+    const div = document.createElement('div');
+    div.style.cssText = 'background:var(--navy-mid);border:1.5px solid rgba(239,68,68,.35);border-radius:10px;padding:18px 20px;margin-bottom:12px;';
+    const selectedTxt = d.sel >= 0 ? q.opts[d.sel] : 'Не ответил';
+    div.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px">
+        <div style="font-size:13px;font-weight:600;line-height:1.5;flex:1">${d.qi+1}. ${q.q}</div>
+        <span style="font-size:20px;flex-shrink:0">❌</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 13px;border-radius:6px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3)">
+          <span style="font-size:14px;flex-shrink:0">✗</span>
+          <div>
+            <div style="font-size:10px;color:var(--red);font-family:'Unbounded',sans-serif;letter-spacing:.06em;margin-bottom:3px">ОТВЕТИЛ</div>
+            <div style="font-size:13px;color:var(--gray-lt)">${selectedTxt}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 13px;border-radius:6px;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3)">
+          <span style="font-size:14px;flex-shrink:0">✓</span>
+          <div>
+            <div style="font-size:10px;color:var(--green);font-family:'Unbounded',sans-serif;letter-spacing:.06em;margin-bottom:3px">ПРАВИЛЬНО</div>
+            <div style="font-size:13px;color:var(--white)">${q.opts[q.ans]}</div>
+          </div>
+        </div>
+        <div style="padding:9px 13px;border-radius:6px;background:rgba(8,145,178,.1);border-left:3px solid var(--teal)">
+          <div style="font-size:11px;color:var(--teal-lt)">💡 ${q.hint}</div>
+        </div>
+      </div>`;
+    cards.appendChild(div);
+  });
+
+  // Correct questions (collapsed)
+  if (right.length > 0) {
+    const hdr = document.createElement('div');
+    hdr.innerHTML = `<div style="font-family:'Unbounded',sans-serif;font-size:11px;color:var(--green);letter-spacing:.08em;margin-bottom:12px;margin-top:20px">✅ ПРАВИЛЬНЫЕ ОТВЕТЫ (${right.length})</div>`;
+    cards.appendChild(hdr);
+
+    r.details.filter(d => d.ok).forEach(d => {
+      const q = QUESTIONS[d.qi];
+      const div = document.createElement('div');
+      div.style.cssText = 'background:var(--navy-mid);border:1px solid rgba(16,185,129,.2);border-radius:8px;padding:12px 16px;margin-bottom:8px;display:flex;align-items:center;gap:12px;';
+      div.innerHTML = `
+        <span style="font-size:16px;flex-shrink:0">✅</span>
+        <div style="flex:1">
+          <div style="font-size:12px;font-weight:600;color:var(--gray-lt);margin-bottom:2px">${d.qi+1}. ${q.q}</div>
+          <div style="font-size:11px;color:var(--green)">${q.opts[q.ans]}</div>
+        </div>`;
+      cards.appendChild(div);
+    });
+  }
+
+  showPage('page-detail');
+}
+
+function delResult(id) {
+  if (!confirm('Удалить результат?')) return;
+  deleteResult(id);
+  buildDashboard();
+}
+
+function clearAll() {
+  if (!confirm('Удалить ВСЕ результаты? Это действие нельзя отменить.')) return;
+  localStorage.removeItem('sv_test_results');
+  buildDashboard();
+}
+
+function exportCSV() {
+  const all = getResults();
+  if (!all.length) { alert('Нет данных для экспорта'); return; }
+  const BOM = '\uFEFF';
+  const header = 'Имя;Дата;Этап;Правильных;Всего;%;Уровень\n';
+  const rows = all.map(r => {
+    const lvl = r.pct >= 87 ? 'Готов к роли СВ' : r.pct >= 67 ? 'В развитии' : 'Стартовый';
+    return `${r.name};${r.date};${r.mode==='pre'?'До тренинга':'После тренинга'};${r.correct};${r.total};${r.pct}%;${lvl}`;
+  }).join('\n');
+  const blob = new Blob([BOM+header+rows], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'excel_sv_results.csv';
+  a.click(); URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
